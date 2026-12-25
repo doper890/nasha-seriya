@@ -35,7 +35,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
 /* кольцо: кто отметился сегодня */
 .ring{flex:1;min-height:0;position:relative;display:grid;place-items:center;padding-top:7cqh}
-.ring svg{height:min(37cqh,72cqw);aspect-ratio:1;overflow:visible}
+.ring svg{height:min(33cqh,72cqw);aspect-ratio:1;overflow:visible}
 .tr{stroke:#ffffff1f}
 .arc{stroke-dasharray:100;stroke-dashoffset:100;opacity:0;transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1),opacity .2s}
 .arc.on{stroke-dashoffset:0;opacity:1}
@@ -46,25 +46,23 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .both .n b{animation:pop .7s cubic-bezier(.2,.9,.3,1)}
 @keyframes pop{0%{transform:scale(.7)}45%{transform:scale(1.14)}100%{transform:none}}
 
-/* штанга: сколько дней накопили */
-.gym{flex:none;height:19cqh;position:relative;margin:1cqh -20px 0}
-.bar{position:absolute;inset:0;transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
-.both .bar{transform:translateY(-2.6cqh)}
-.sh{position:absolute;left:4%;right:4%;bottom:-8px;height:15px;background:radial-gradient(50% 50%,#000c,transparent);transition:.7s}
-.both .sh{opacity:.55;transform:scaleX(.88)}
-.rod{position:absolute;left:8px;right:8px;top:50%;height:10px;margin-top:-5px;border-radius:3px;background:linear-gradient(#fff,#c9b8bf 30%,#75616a 62%,#cdbcc3 82%,#4a3a42)}
-.grip{position:absolute;left:39%;right:39%;top:50%;height:10px;margin-top:-5px;background:repeating-linear-gradient(60deg,#0005 0 1px,transparent 1px 3px),repeating-linear-gradient(-60deg,#0004 0 1px,transparent 1px 3px)}
-.side{position:absolute;top:0;bottom:0;display:flex;align-items:center;gap:2px}
-.side.l{right:64.5%;flex-direction:row-reverse}.side.r{left:64.5%}
-.col{width:8px;height:32px;border-radius:3px;flex:none;background:linear-gradient(#fff,#a4929a 40%,#58464e 75%,#a8979f)}
-.p{width:var(--w);flex:none;border-radius:5px;box-shadow:0 2px 6px #0008;
-  background:linear-gradient(90deg,#0005,transparent 24%,#fff6 45%,transparent 65%,#0006),linear-gradient(#fff5 0,transparent 16%,transparent 48%,#0009 100%),var(--c)}
-.p.new{animation:slide .55s cubic-bezier(.3,.9,.3,1)}
-.r .p.new{--from:130px}.l .p.new{--from:-130px}
-@keyframes slide{from{transform:translateX(var(--from));opacity:0}}
-.slot{width:var(--w);flex:none;border:2px dashed #ffffff66;border-radius:5px}
-
-.duo{display:grid;grid-template-columns:1fr 1fr;margin:3.2cqh 0 2.8cqh;font-size:18px;font-weight:600}
+/* штанга: растёт вместе с серией */
+.gym{flex:none;height:19cqh;position:relative;margin:1cqh -20px 0;cursor:pointer}
+.gym canvas{inset:auto 0 0;height:calc(100% + 60px)}
+.lv{flex:none;margin-top:10px;font-size:14px;color:#d9b3c3;display:flex;justify-content:space-between;align-items:baseline}
+.lv b{font-size:18px;font-weight:800;color:#fff1f4}
+.pg{flex:none;height:5px;border-radius:3px;background:#ffffff1c;margin-top:6px;overflow:hidden}
+.pg i{display:block;height:100%;border-radius:3px;transition:width .6s,background .4s}
+#ladder{position:fixed;inset:0;z-index:12;display:none;overflow:auto;background:#1c0c18;padding:calc(env(safe-area-inset-top,0px) + 18px) 20px 30px}
+#ladder.on{display:block}#ladder>div{max-width:440px;margin:0 auto}
+#ladder h2{font-size:26px;font-weight:800;letter-spacing:-.02em}
+#ladder p{font-size:15px;color:#d9b3c3;margin:4px 0 10px}
+.row{display:grid;grid-template-columns:104px 1fr;align-items:center;border-top:1px solid #ffffff14;padding:6px 0}
+.row b{display:block;font-size:17px}.row span{font-size:13px;color:#d9b3c3}
+.row canvas{position:static;width:100%;height:66px}
+.row.now{background:#ffffff12;margin:0 -10px;padding:6px 10px;border-radius:10px}
+#ladder button{width:100%;height:52px;margin-top:14px;border:0;border-radius:26px;background:#fff1f4;color:#2a0f22;font-size:17px;font-weight:600}
+.duo{display:grid;grid-template-columns:1fr 1fr;margin:2cqh 0 2cqh;font-size:18px;font-weight:600}
 .duo div:last-child{text-align:right}
 .duo span{display:block;margin-top:2px;font-size:14px;font-weight:400;color:#c99fb1}
 .duo .ok span{color:var(--c)}
@@ -103,11 +101,13 @@ button:focus-visible{outline:3px solid #7db0ff;outline-offset:3px}
     </svg>
     <div class="n"><b id="n"></b><span id="l"></span></div>
   </div>
-  <div class="gym"><div class="sh"></div><div class="bar"><div class="rod"></div><div class="grip"></div><div class="side l" id="L"></div><div class="side r" id="Rr"></div></div></div>
+  <div class="gym" id="gym"><canvas id="bar"></canvas></div>
+  <div class="lv"><b id="kg"></b><span id="next"></span></div><div class="pg"><i id="pg"></i></div>
   <div class="duo"><div id="a" style="--c:#ffb27a"><button><i style="font-style:normal"></i><span></span></button></div><div id="b" style="--c:#ff8db4"><button><i style="font-style:normal"></i><span></span></button></div></div>
   <button class="go" id="go" disabled>Загружаем…</button>
 </div></div>
 
+<div id="ladder"><div><h2>Наша штанга</h2><p>Чем длиннее серия, тем тяжелее вес.</p><div id="rows"></div><button id="lx">Закрыть</button></div></div>
 <div id="who"><h2>Кто ты?</h2><p>Телефон запомнит. Сменить можно потом, нажав на имя.</p>
   <button id="wA"></button><button id="wB"></button><button id="wX">Отмена</button></div>
 
@@ -157,43 +157,104 @@ async function init(){
 }
 
 /* ---------- Экран ---------- */
+const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let me=localStorage.getItem(ME), shown={}, shownDay;
 const other=()=>me==="a"?"b":"a";
 const word=n=>{const a=n%10,b=n%100;return a==1&&b!=11?"день подряд":a>1&&a<5&&(b<12||b>14)?"дня подряд":"дней подряд"};
 const acc=n=>/а$/.test(n)?n.slice(0,-1)+"у":/я$/.test(n)?n.slice(0,-1)+"ю":n+"а";
 const tm=ms=>{const d=new Date(ms);return pad(d.getHours())+":"+pad(d.getMinutes())};
-// Блины: 30 дней = золотой, 7 дней = светлый большой, 1 день = маленький цветной
-const TONE={L:["#ff8a3d","#f2701f","#ffa257","#e0601a","#ff9448","#ec6c22"],Rr:["#ff4f8d","#e8357a","#ff75a6","#d42a6c","#ff5f98","#e63d7d"]};
-function plates(id,base,mark,fresh){
-  const el=$(id),d=base%30%7,list=[];
-  for(let i=0;i<Math.floor(base/30);i++)list.push(["#e3ab3c",100]);
-  for(let i=0;i<Math.floor(base%30/7);i++)list.push(["#f4e3e6",90]);
-  for(let i=0;i<d;i++)list.push([TONE[id][i],80-i*6]);
-  const w=Math.min(19,(el.parentNode.clientWidth*.335-10)/(list.length+1)-2);
-  el.style.setProperty("--w",w.toFixed(1)+"px");
-  el.innerHTML='<div class="col"></div>'+list.map(([c,h])=>`<div class="p" style="--c:${c};height:${h}%"></div>`).join("")+
-    `<div class="${mark?"p"+(fresh?" new":""):"slot"}" style="--c:${TONE[id][d%6]};height:${80-d*6}%"></div>`;
+/* ---------- Штанга ---------- */
+// [цвет, доля высоты, кг]: цвета как у настоящих соревновательных блинов
+const PL={R:["#e3202e",1,25],B:["#1f63e0",.96,20],Y:["#ffc21a",.88,15],G:["#17a650",.78,10],W:["#f3eef0",.56,5]},ORD="RBYGW";
+// с какого дня серии что добавляется
+const LV=[[1,"","Пустой гриф",""],[5,"R","Красные блины","красных блинов"],[10,"B","Синие блины","синих блинов"],[15,"Y","Жёлтые блины","жёлтых блинов"],[20,"G","Зелёные блины","зелёных блинов"],[25,"W","Белые блины","белых блинов"],
+ [30,"R","Вторые красные","вторых красных"],[40,"B","Вторые синие","вторых синих"],[50,"Y","Вторые жёлтые","вторых жёлтых"],[60,"G","Вторые зелёные","вторых зелёных"],[75,"R","Третьи красные","третьих красных"],[100,"*","Золотой гриф","золотого грифа"]];
+const load=n=>{const p=LV.filter(l=>l[0]<=n&&PL[l[1]]).map(l=>l[1]).sort((x,y)=>ORD.indexOf(x)-ORD.indexOf(y));return{p,gold:n>=100,kg:20+2*p.reduce((q,t)=>q+PL[t][2],0)}};
+const isNew=n=>LV.find(l=>l[0]===n&&n>1);
+const dn=n=>{const a=n%10,b=n%100;return a==1&&b!=11?"день":a>1&&a<5&&(b<12||b>14)?"дня":"дней"};
+// s: {l:[{t,x,ghost}],r:[...],yl,yr,bend,gold}; x — сдвиг блина наружу, пока он заезжает
+function drawBar(x,W,H,D,s,stands){
+  x.clearRect(0,0,W,H);
+  const cy=H-D/2-5,th=Math.max(4,D*.085),Y=u=>cy-(s.yl*(1-u)+s.yr*(1+u))/2+s.bend*u*u,A=u=>Math.atan2((s.yr-s.yl)/-2+2*s.bend*u,W/2),X=u=>W/2+u*W/2;
+  const up=(s.yl+s.yr)/2;
+  x.save();x.translate(W/2,H-4);x.scale(1,.055);let g=x.createRadialGradient(0,0,0,0,0,W*.47);g.addColorStop(0,`rgba(0,0,0,${.75-Math.min(.35,up*.012)})`);g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.beginPath();x.arc(0,0,W*.47,0,7);x.fill();x.restore();
+  if(stands)for(const u of [-.2,.2]){const X0=X(u),t=cy+th*.5;g=x.createLinearGradient(X0-5,0,X0+5,0);g.addColorStop(0,"#2b1a25");g.addColorStop(.4,"#6d5260");g.addColorStop(1,"#21121b");x.fillStyle=g;x.fillRect(X0-4,t+3,8,H-t-7);x.beginPath();x.roundRect(X0-17,H-8,34,5,2);x.fill();x.beginPath();x.roundRect(X0-10,t,20,5,2);x.fill();x.fillRect(X0-10,t-7,3,9);x.fillRect(X0+7,t-7,3,9)}
+  const line=(a,b,w,c,dy=0,dash)=>{x.beginPath();for(let i=0;i<=24;i++){const u=a+(b-a)*i/24;x[i?"lineTo":"moveTo"](X(u),Y(u)+dy)}x.lineWidth=w;x.strokeStyle=c;x.setLineDash(dash||[]);x.stroke();x.setLineDash([])};
+  const M=s.gold?["#6b4308","#e8a92c","#fff0b8"]:["#4c3b44","#b9a8b0","#ffffff"];
+  const metal=(a,b,w)=>{line(a,b,w,M[0]);line(a,b,w*.68,M[1],-w*.12);line(a,b,w*.22,M[2],-w*.24)};
+  metal(-.31,.31,th*.8);line(-.28,-.09,th*.8,"#0005",0,[1,1.6]);line(.09,.28,th*.8,"#0005",0,[1,1.6]);
+  metal(-.965,-.31,th);metal(.31,.965,th);
+  for(const [k,sg] of [["l",-1],["r",1]]){
+    const n=s[k].length,w=Math.min(D*.19,(W*.29)/(n+.6)-1.5);let q=W*.155;
+    const block=(ww,h,c,o)=>{const u=sg*(q+ww/2+(o.x||0))/(W/2);q+=ww+1.5;x.save();x.translate(X(u),Y(u));x.rotate(A(u));x.beginPath();x.roundRect(-ww/2,-h/2,ww,h,Math.min(5,ww*.3));
+      if(o.ghost){x.setLineDash([4,4]);x.lineWidth=1.6;x.strokeStyle=c;x.globalAlpha=.85;x.stroke();x.globalAlpha=.13;x.fillStyle=c;x.fill();x.restore();return}
+      x.globalAlpha=o.x?Math.max(0,1-o.x/(W*.3)):1;x.fillStyle=c;x.fill();
+      let g=x.createLinearGradient(0,-h/2,0,h/2);for(const [p,v] of [[0,"#0006"],[.1,"#fff2"],[.27,"#fff8"],[.4,"#fff1"],[.6,"#0002"],[1,"#000b"]])g.addColorStop(p,v);x.fillStyle=g;x.fill();
+      g=x.createLinearGradient(-ww/2,0,ww/2,0);for(const [p,v] of [[0,"#0008"],[.2,"#0000"],[.8,"#0000"],[1,"#0009"]])g.addColorStop(p,v);x.fillStyle=g;x.fill();
+      if(o.t&&ww>12&&h>60){x.fillStyle=o.t==="Y"||o.t==="W"?"#2a0f22":"#fff";x.font=`800 ${Math.min(13,ww*.62)}px Onest,sans-serif`;x.textAlign="center";x.textBaseline="middle";x.rotate(-Math.PI/2);x.fillText(PL[o.t][2],0,.5)}
+      x.restore()};
+    block(D*.055,D*.27,M[1],{});
+    for(const o of s[k])block(w,D*PL[o.t][1],PL[o.t][0],o);
+    if(n&&!s[k].some(o=>o.ghost))block(D*.07,D*.22,M[1],{});
+  }
 }
+// живое состояние: пружины подъёма и прогиба
+const B={l:[],r:[],yl:0,yr:0,bend:0,vl:0,vr:0,vb:0,tl:0,tr:0,tb:0,gold:false,on:false};
+function setBar(base,a,b,quiet){
+  const old=load(base),nw=load(base+1),add=isNew(base+1)&&PL[isNew(base+1)[1]]?isNew(base+1)[1]:null,full=a&&b;
+  for(const [k,m] of [["l",a],["r",b]]){
+    const had=B[k].filter(o=>!o.ghost).length;let list=old.p.map(t=>({t,x:0}));
+    if(add){const i=nw.p.lastIndexOf(add);list.splice(i,0,{t:add,ghost:!m,x:m&&!quiet&&had<nw.p.length?innerWidth*.3:0})}
+    if(B[k].length===list.length)list.forEach((o,i)=>{const p=B[k][i];if(p.x&&!p.ghost&&o.t===p.t)o.x=p.x});
+    B[k]=list}
+  B.gold=full?nw.gold:old.gold;const kg=(full?nw:old).kg,up=$("gym").clientHeight*.13;
+  B.tl=full?up*1.35:a?up:0;B.tr=full?up*1.35:b?up:0;B.tb=full?kg/360*up*.85:0;
+  if(quiet||still){for(const [p,t] of [["yl","tl"],["yr","tr"],["bend","tb"]])B[p]=B[t];B.vl=B.vr=B.vb=0;B.l.concat(B.r).forEach(o=>o.x=0)}
+  if(!B.on){B.on=true;B.last=performance.now();requestAnimationFrame(stepBar)}
+}
+// толчок: резкий рывок вверх, концы грифа пружинят тем сильнее, чем больше вес
+function jerk(kg){if(still)return;const h=$("gym").clientHeight;B.vl+=h*3.1;B.vr+=h*3.1;B.vb+=h*(.5+kg/360*2.2);if(!B.on){B.on=true;B.last=performance.now();requestAnimationFrame(stepBar)}}
+function stepBar(t){
+  let dt=Math.min(.04,(t-B.last)/1000),mv=0;B.last=t;
+  for(let i=0;i<4;i++){const d=dt/4;for(const [p,v,g,k,c] of [["yl","vl","tl",130,11],["yr","vr","tr",130,11],["bend","vb","tb",420,6]]){B[v]+=((B[g]-B[p])*k-B[v]*c)*d;B[p]+=B[v]*d;}}
+  for(const [p,v,g] of [["yl","vl","tl"],["yr","vr","tr"],["bend","vb","tb"]])mv+=Math.abs(B[v])*.05+Math.abs(B[g]-B[p]);
+  for(const o of B.l.concat(B.r))if(o.x){o.x*=Math.exp(-dt*7);if(o.x<.4)o.x=0;else mv+=1}
+  const c=$("bar"),d=Math.min(devicePixelRatio||1,3),W=c.clientWidth,H=c.clientHeight;if(c.width!==(W*d|0)||c.height!==(H*d|0)){c.width=W*d|0;c.height=H*d|0}
+  const x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);drawBar(x,W,H,$("gym").clientHeight*.9,B,true);
+  if(mv>.12)requestAnimationFrame(stepBar);else B.on=false;
+}
+function ladder(){
+  const cur=calc().cur,L=LV.filter(l=>l[0]<=Math.max(1,cur)).pop();
+  $("rows").innerHTML=LV.map(l=>`<div class="row${l===L&&cur?" now":""}"><div><b>${l[0]===1?"1–4 дни":l[0]+" "+dn(l[0])}</b><span>${l[2]}<br>${load(l[0]).kg} кг</span></div><canvas></canvas></div>`).join("");
+  $("ladder").classList.add("on");
+  document.querySelectorAll("#rows canvas").forEach((c,i)=>{const d=Math.min(devicePixelRatio||1,3),W=c.clientWidth,H=c.clientHeight;c.width=W*d;c.height=H*d;const x=c.getContext("2d");x.scale(d,d);const q=load(LV[i][0]),p=q.p.map(t=>({t,x:0}));drawBar(x,W,H,H-8,{l:p,r:p,yl:0,yr:0,bend:0,gold:q.gold},false)});
+}
+$("gym").onclick=ladder;$("lx").onclick=()=>$("ladder").classList.remove("on");
+let quiet=false;
 function render(){
   if(!ready)return;
   const k=today(),t=days[k]||{},full=both(k),{cur,best}=calc(),base=full?cur-1:cur,was=shown,same=shownDay===k;
   shown={a:!!t.a,b:!!t.b};shownDay=k;heat.a=shown.a;heat.b=shown.b;heat.t=performance.now();
   $("ph").classList.toggle("me",!!(me&&t[me]));$("ph").classList.toggle("both",full);
-  $("n").textContent=cur;$("l").textContent=word(cur);$("best").textContent="рекорд "+best;
-  plates("L",base,shown.a,same&&shown.a&&!was.a);plates("Rr",base,shown.b,same&&shown.b&&!was.b);
+  $("n").textContent=cur;$("n").style.fontSize=cur>99?"min(11.5cqh,23cqw)":"";$("l").textContent=word(cur);$("best").textContent="рекорд "+best;
+  setBar(base,shown.a,shown.b,quiet||!same);
+  const L=load(cur),N=LV.find(l=>l[0]>cur),P0=LV.filter(l=>l[0]<=cur).pop()||[0],left=N&&N[0]-cur;
+  $("kg").textContent=L.kg+" кг";
+  $("next").textContent=!N?"Максимум. Дальше только рекорд":left===1?`${full?"завтра":"сегодня"} ${N[2].toLowerCase()}`:`ещё ${left} ${dn(left)} до ${N[3]}`;
+  $("pg").style.cssText=N?`width:${(cur-P0[0])/(N[0]-P0[0])*100}%;background:${(PL[N[1]]||["#e8a92c"])[0]}`:"width:100%;background:#e8a92c";
   for(const w of "ab"){
     const el=$(w),f=w==="b"?"а":"";el.className=t[w]?"ok":"";
     el.querySelector("i").textContent=NAMES[w];
-    el.querySelector("span").textContent=t[w]?`повесил${f} в ${tm(t[w])}`:w===me?"это ты":`ещё не был${f}`;
+    el.querySelector("span").textContent=t[w]?`толкнул${f} в ${tm(t[w])}`:w===me?"это ты":`ещё не был${f}`;
   }
   document.querySelectorAll(".arc,.shine").forEach(e=>e.classList.toggle("on",shown[e.classList.contains("a")?"a":"b"]));
   const go=$("go"),mine=me&&t[me];
   go.disabled=!!mine||saving;
-  go.textContent=full?"День закрыт, до завтра":mine?`Ждём ${acc(NAMES[other()])}`:me?"Повесить свой блин":"Выбери, кто ты";
+  go.textContent=full?"День закрыт, до завтра":mine?`Ждём ${acc(NAMES[other()])}`:me?(isNew(cur+1)&&PL[isNew(cur+1)[1]]?"Повесить новый блин":"Толкнуть штангу"):"Выбери, кто ты";
   tick();
   // поздравляем один раз за день, даже если второй отметился, пока сайт был закрыт
   const ck=DEMO?"demo":CELE;
-  if(full&&!document.hidden&&(DEMO?!(was.a&&was.b):localStorage.getItem(ck)!==k)){if(!DEMO)localStorage.setItem(ck,k);setTimeout(()=>celebrate(cur),same?450:900)}
+  if(full&&!quiet&&!document.hidden&&(DEMO?!(was.a&&was.b):localStorage.getItem(ck)!==k)){if(!DEMO)localStorage.setItem(ck,k);setTimeout(()=>celebrate(cur),same?450:900)}
 }
 function tick(){
   const now=new Date(),left=shift(new Date(now.getFullYear(),now.getMonth(),now.getDate()),1)-now,h=Math.floor(left/36e5),m=Math.floor(left%36e5/6e4);
@@ -227,7 +288,7 @@ $("go").onclick=async()=>{
   clearTimeout(slow);saving=false;render();
 };
 const MILE={3:"Три дня, разогрелись",7:"Целая неделя вместе",14:"Две недели вместе",21:"21 день, это уже привычка",30:"Месяц вместе",50:"Полтинник",69:"69 😏",100:"Сотка!",200:"Двести дней",365:"Год вместе!"};
-function celebrate(n){say(MILE[n]||`Есть! ${n} ${word(n)}`);tune();sparks();heat.t=performance.now();navigator.vibrate&&navigator.vibrate([50,50,150]);
+function celebrate(n){const lv=isNew(n);jerk(load(n).kg);say(lv?`${lv[2]}! ${load(n).kg} кг`:MILE[n]||`Толкнули ${load(n).kg} кг`);tune();sparks();heat.t=performance.now();navigator.vibrate&&navigator.vibrate([50,50,150]);
   const b=$("n");b.style.animation="none";void b.offsetWidth;b.style.animation=""}
 
 /* ---------- Звук ---------- */
@@ -238,7 +299,6 @@ function clank(){if(!ac)return;[[92,.4,.25],[523,.10,.5],[1187,.07,.7],[2093,.04
 function tune(){if(!ac||ac.state!=="running")return;[523,659,784,1047,1319].forEach((f,i)=>{tone(f,i*.09,.12,1.1);tone(f*2,i*.09,.03,.7)})}
 
 /* ---------- Сердечки и искры ---------- */
-const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let P=[],fxOn=false;
 function sparks(){
   if(still)return;
