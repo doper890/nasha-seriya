@@ -119,11 +119,18 @@ const ME=DEMO?"streak-me-demo":"streak-me", CACHE="streak-cache-"+CFG.room, CELE
 
 /* ---------- Даты и серия ---------- */
 const pad=n=>String(n).padStart(2,"0"), keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-const shift=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x}, today=()=>keyOf(new Date());
+const shift=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+// день закрывается не в полночь, а в 3:00: нажали в 00:44 — это ещё вчерашний день
+const END=3;
+function day(){
+  const real=new Date(),d=new Date(real);d.setHours(d.getHours()-END);
+  return both(keyOf(real))?real:d; // календарный день уже закрыт обоими — его и показываем
+}
+const today=()=>keyOf(day());
 let days={}, ready=false, saving=false;
 const both=k=>!!(days[k]&&days[k].a&&days[k].b);
 function calc(){
-  let d=new Date(),cur=0; if(!both(keyOf(d))) d=shift(d,-1);
+  let d=day(),cur=0; if(!both(keyOf(d))) d=shift(d,-1);
   while(both(keyOf(d))){cur++;d=shift(d,-1)}
   let best=0,run=0,prev=null;
   for(const k of Object.keys(days).filter(both).sort()){run=prev&&keyOf(shift(prev,1))===k?run+1:1;best=Math.max(best,run);prev=new Date(k+"T12:00:00")}
@@ -135,7 +142,7 @@ let store;
 const merge=(x,y)=>{const o={...x};for(const k in y)o[k]={...o[k],...y[k]};return o};
 async function init(){
   if(DEMO){
-    for(let i=1;i<=(+Q.get("demo")||0);i++) days[keyOf(shift(new Date(),-i))]={a:1,b:1};
+    for(let i=1;i<=(+Q.get("demo")||0);i++) days[keyOf(shift(day(),-i))]={a:1,b:1};
     const t=document.createElement("div");t.className="demo";t.textContent="тест";$("ph").append(t);
     store=async w=>{days=merge(days,{[today()]:{[w]:Date.now()}});render()};
     window.demoMark=store; ready=true; render(); return;
@@ -257,7 +264,7 @@ function render(){
   if(full&&!quiet&&!document.hidden&&(DEMO?!(was.a&&was.b):localStorage.getItem(ck)!==k)){if(!DEMO)localStorage.setItem(ck,k);setTimeout(()=>celebrate(cur),same?450:900)}
 }
 function tick(){
-  const now=new Date(),left=shift(new Date(now.getFullYear(),now.getMonth(),now.getDate()),1)-now,h=Math.floor(left/36e5),m=Math.floor(left%36e5/6e4);
+  const now=new Date(),D=day(),left=new Date(D.getFullYear(),D.getMonth(),D.getDate()+1,END)-now,h=Math.floor(left/36e5),m=Math.floor(left%36e5/6e4);
   const full=both(today()),el=$("timer"),time=h?`${h} ч ${m} мин`:`${m} мин`;
   el.textContent=(full?"новый день через ":calc().cur?"серия сгорит через ":"до конца дня ")+time;
   el.classList.toggle("danger",!full&&h<3);
